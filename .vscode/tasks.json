@@ -2,16 +2,10 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Backend: run (H2 demo)",
-      "detail": "Spring Boot con H2 en backend/data. No necesita MySQL.",
+      "label": "Database: start MariaDB",
+      "detail": "Inicia el servicio MariaDB de Arch Linux.",
       "type": "shell",
-      "command": "chmod +x ./mvnw && ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo",
-      "options": {
-        "cwd": "${workspaceFolder}/backend",
-        "env": {
-          "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk"
-        }
-      },
+      "command": "sudo systemctl start mariadb && systemctl is-active mariadb",
       "problemMatcher": [],
       "presentation": {
         "reveal": "always",
@@ -104,10 +98,10 @@
       "problemMatcher": []
     },
     {
-      "label": "Full stack: H2 demo + frontend",
-      "detail": "Abre dos terminales: backend H2 y frontend React.",
+      "label": "Full stack: MySQL + frontend",
+      "detail": "Abre dos terminales: backend MySQL y frontend React. MariaDB debe estar activo.",
       "dependsOn": [
-        "Backend: run (H2 demo)",
+        "Backend: run (MySQL)",
         "Frontend: start"
       ],
       "dependsOrder": "parallel",

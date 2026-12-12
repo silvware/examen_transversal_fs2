@@ -3,19 +3,6 @@
   "configurations": [
     {
       "type": "java",
-      "name": "Backend: H2 demo",
-      "request": "launch",
-      "mainClass": "com.pasteleria.backend.BackendApplication",
-      "projectName": "backend",
-      "cwd": "${workspaceFolder}/backend",
-      "console": "integratedTerminal",
-      "env": {
-        "SPRING_PROFILES_ACTIVE": "demo",
-        "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk"
-      }
-    },
-    {
-      "type": "java",
       "name": "Backend: MySQL",
       "request": "launch",
       "mainClass": "com.pasteleria.backend.BackendApplication",

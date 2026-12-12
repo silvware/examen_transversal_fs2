@@ -63,20 +63,45 @@ npm test -- --watchAll=false
 
 La guía completa está en [RUNNING_ON_ARCH_LINUX.md](RUNNING_ON_ARCH_LINUX.md).
 
-Sin MySQL (perfil H2, recomendado para la demostración):
+La demo usa la base de datos real del proyecto: MySQL/MariaDB en
+`localhost:3306`, base `pasteleria`, usuario `pasteleria`.
+
+```bash
+sudo pacman -S --needed jdk17-openjdk nodejs npm mariadb
+sudo mariadb-install-db --user=mysql --basedir=/usr --datadir=/var/lib/mysql
+sudo systemctl enable --now mariadb
+
+sudo mariadb -e "
+CREATE DATABASE IF NOT EXISTS pasteleria
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'pasteleria'@'localhost'
+  IDENTIFIED BY 'pasteleria';
+CREATE USER IF NOT EXISTS 'pasteleria'@'127.0.0.1'
+  IDENTIFIED BY 'pasteleria';
+GRANT ALL PRIVILEGES ON pasteleria.* TO 'pasteleria'@'localhost';
+GRANT ALL PRIVILEGES ON pasteleria.* TO 'pasteleria'@'127.0.0.1';
+FLUSH PRIVILEGES;
+"
+
+chmod +x backend/mvnw
+chmod +x scripts/start-demo-linux.sh
+npm ci
+```
+
+Backend:
 
 ```bash
 cd backend
-./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+./mvnw spring-boot:run
 ```
 
-En otra terminal:
+Frontend, en otra terminal:
 
 ```bash
-npm ci
 npm start
 ```
 
 También se puede abrir la raíz del proyecto en VSCodium y usar
-**Terminal → Run Task → Full stack: H2 demo + frontend**. La base H2
-queda en `backend/data/pasteleria.mv.db`.
+**Terminal → Run Task → Full stack: MySQL + frontend**, después de
+iniciar MariaDB con **Database: start MariaDB**.
+

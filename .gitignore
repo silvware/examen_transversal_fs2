@@ -14,10 +14,6 @@
 # base de datos local portable (Windows)
 /.mysql
 
-# base de datos H2 del perfil de demostración
-/backend/data/*
-!/backend/data/.gitkeep
-
 # secretos locales (Gmail y Google OAuth)
 /backend/local.properties
 

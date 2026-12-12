@@ -13,9 +13,9 @@ import { imagenProducto } from '../js/imagenesProductos';
 import { formatearPrecio } from '../js/precios';
 import { obtenerProductos } from '../js/productosApi';
 import { useToast } from '../js/toast';
-
+z
 /* Una tarjeta guarda su propia cantidad. Así, pulsar "+" en una tarjeta
- * no vuelve a renderizar el resto del catálogo. memo() conserva ese
+ * no vuelve a renderizar el resto del catálogo. memo conserva ese
  * beneficio cuando la página cambia por la búsqueda o por otra tarjeta.
  */
 const TarjetaProducto = memo(function TarjetaProducto({

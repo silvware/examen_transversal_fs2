@@ -1,10 +1,29 @@
+import { useEffect, useState } from 'react';
 import Navbar from 'react-bootstrap/Navbar';
 import Nav from 'react-bootstrap/Nav';
 import { useAuth } from '../auth/AuthContext';
+import { EVENTO_CARRITO, leerCarrito, totalUnidadesCarrito } from './carrito';
 
 // Barra de navegación exclusiva del sitio público (usuarios).
 export default function BarraUsuario({ paginaActual }) {
     const { usuario, cerrarSesion } = useAuth();
+    const [unidadesCarrito, setUnidadesCarrito] = useState(() =>
+        totalUnidadesCarrito(leerCarrito())
+    );
+
+    useEffect(() => {
+        function actualizar() {
+            setUnidadesCarrito(totalUnidadesCarrito(leerCarrito()));
+        }
+
+        window.addEventListener(EVENTO_CARRITO, actualizar);
+        window.addEventListener('storage', actualizar);
+
+        return () => {
+            window.removeEventListener(EVENTO_CARRITO, actualizar);
+            window.removeEventListener('storage', actualizar);
+        };
+    }, []);
 
     function salir() {
         cerrarSesion();
@@ -29,6 +48,11 @@ export default function BarraUsuario({ paginaActual }) {
                 </Nav>
 
                 <Nav className="ms-auto">
+                    {usuario && (
+                        <Nav.Link href="#/carrito" active={paginaActual === 'carrito'}>
+                            Carrito{unidadesCarrito > 0 ? ` (${unidadesCarrito})` : ''}
+                        </Nav.Link>
+                    )}
                     {usuario ? (
                         <>
                             <Nav.Link

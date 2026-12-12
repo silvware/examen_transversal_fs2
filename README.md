@@ -48,3 +48,35 @@ cd backend
 cd ..
 npm.cmd test -- --watchAll=false
 ```
+
+En Linux:
+
+```bash
+cd backend
+./mvnw test
+
+cd ..
+npm test -- --watchAll=false
+```
+
+## Ejecutar en Arch Linux / VSCodium
+
+La guía completa está en [RUNNING_ON_ARCH_LINUX.md](RUNNING_ON_ARCH_LINUX.md).
+
+Sin MySQL (perfil H2, recomendado para la demostración):
+
+```bash
+cd backend
+./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+```
+
+En otra terminal:
+
+```bash
+npm ci
+npm start
+```
+
+También se puede abrir la raíz del proyecto en VSCodium y usar
+**Terminal → Run Task → Full stack: H2 demo + frontend**. La base H2
+queda en `backend/data/pasteleria.mv.db`.

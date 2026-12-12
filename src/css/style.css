@@ -218,3 +218,59 @@
         width: auto;
     }
 }
+
+/* ------------------------------------------------------------------
+ * Catálogo de productos (usuario y administración)
+ * ------------------------------------------------------------------ */
+.tarjetaProducto {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tarjetaProducto:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0.75rem 1.5rem rgba(74, 43, 18, 0.15) !important;
+}
+
+.imagenProducto {
+    height: 220px;
+    object-fit: contain;
+    background-color: #fffaf3;
+    padding: 1rem;
+}
+
+.precioProducto {
+    color: chocolate;
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.cantidadProducto {
+    min-width: 2rem;
+    text-align: center;
+    font-weight: 600;
+}
+
+.miniaturaProducto {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    background-color: #fffaf3;
+    border-radius: 0.5rem;
+}
+
+.vistaPreviaProducto {
+    height: 90px;
+    max-width: 100%;
+    object-fit: contain;
+    background-color: #fffaf3;
+    border-radius: 0.5rem;
+}
+
+.campoTablaPrecio {
+    max-width: 9rem;
+}
+
+.campoTablaCantidad {
+    max-width: 7rem;
+}
+

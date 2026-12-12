@@ -3,6 +3,11 @@ import BarraUsuario from './js/barraUsuario';
 import BarraAdmin from './js/barraAdmin';
 import PaginaInicio from './usr/inicio';
 import PaginaProductos from './usr/productos';
+import PaginaCarrito from './usr/carrito';
+import PaginaPago from './usr/pago';
+import PaginaPagoWebpay from './usr/pagoWebpay';
+import PaginaPagoTarjeta from './usr/pagoTarjeta';
+import PaginaPagoConfirmacion from './usr/pagoConfirmacion';
 import SobreNosotros from './usr/sobreNosotros';
 import PaginaLogin from './usr/login';
 import PaginaRegistro from './usr/registro';
@@ -25,6 +30,14 @@ import './css/style.css';
 const PAGINAS = {
     inicio: { Pagina: PaginaInicio },
     productos: { Pagina: PaginaProductos },
+    carrito: { Pagina: PaginaCarrito, requiereSesion: true },
+    pago: { Pagina: PaginaPago, requiereSesion: true },
+    'pago/webpay': { Pagina: PaginaPagoWebpay, requiereSesion: true },
+    'pago/tarjeta': { Pagina: PaginaPagoTarjeta, requiereSesion: true },
+    'pago/confirmacion': {
+        Pagina: PaginaPagoConfirmacion,
+        requiereSesion: true,
+    },
     'sobre-nosotros': { Pagina: SobreNosotros },
     login: { Pagina: PaginaLogin },
     registro: { Pagina: PaginaRegistro },
@@ -40,10 +53,16 @@ const PAGINA_POR_DEFECTO = 'inicio';
 /* Convierte "#/productos" en "productos".
  * Ignora la consulta, por ejemplo "#/login?google=error".
  * Si la ruta no existe, devuelve la página de inicio.
+ *
+ * Se comprueba con hasOwnProperty para que una ruta como "#/constructor"
+ * no tome prestada una propiedad heredada del objeto y rompa el render.
  */
 function paginaDesdeHash() {
     const ruta = window.location.hash.replace(/^#\/?/, '').split('?')[0];
-    return PAGINAS[ruta] ? ruta : PAGINA_POR_DEFECTO;
+
+    return Object.prototype.hasOwnProperty.call(PAGINAS, ruta)
+        ? ruta
+        : PAGINA_POR_DEFECTO;
 }
 
 /* Hook propio: devuelve la página actual y se actualiza

@@ -5,10 +5,9 @@
  * guarda ni lee los tokens.
  */
 
-const URL_API = (process.env.REACT_APP_API_URL || 'http://localhost:8080').replace(
-    /\/$/,
-    ''
-);
+export const URL_API = (
+    process.env.REACT_APP_API_URL || 'http://localhost:8080'
+).replace(/\/$/, '');
 
 const METODOS_SEGUROS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const RUTAS_SIN_REINTENTO = new Set([
@@ -44,6 +43,13 @@ function leerCookie(nombre) {
 function cabecerasCsrf() {
     const token = leerCookie('XSRF-TOKEN');
     return token ? { 'X-XSRF-TOKEN': token } : {};
+}
+
+/* Un FormData debe viajar sin Content-Type manual: el navegador agrega
+ * el boundary que el servidor necesita para separar las partes.
+ */
+function esFormData(cuerpo) {
+    return typeof FormData !== 'undefined' && cuerpo instanceof FormData;
 }
 
 /* Spring Security crea la cookie XSRF-TOKEN de forma perezosa. Antes del
@@ -102,7 +108,7 @@ async function renovarSesionSilenciosa() {
 /* Envía una solicitud y devuelve el JSON. Si el access token expiró,
  * renueva la sesión una vez y repite la solicitud.
  */
-async function solicitar(ruta, opciones = {}, reintentar = true) {
+export async function solicitar(ruta, opciones = {}, reintentar = true) {
     const metodo = (opciones.method || 'GET').toUpperCase();
     const esSeguro = METODOS_SEGUROS.has(metodo);
 
@@ -111,7 +117,9 @@ async function solicitar(ruta, opciones = {}, reintentar = true) {
     }
 
     const headers = {
-        ...(opciones.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(opciones.body && !esFormData(opciones.body)
+            ? { 'Content-Type': 'application/json' }
+            : {}),
         ...(opciones.headers || {}),
         ...(esSeguro ? {} : cabecerasCsrf()),
     };

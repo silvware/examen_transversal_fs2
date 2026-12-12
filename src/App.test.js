@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import App from './App';
 import { AuthContexto } from './auth/AuthContext';
 import { ToastProvider } from './js/toast';
+import { formatearPrecio } from './js/precios';
 
 const ADMIN = {
     id: 1,
@@ -49,8 +50,57 @@ function irARuta(hash) {
     window.location.hash = hash;
 }
 
+/* Catálogo mínimo para probar la página de productos sin backend. */
+const CATALOGO = [
+    {
+        id: 1,
+        nombre: 'Torta de chocolate',
+        descripcion: 'Bizcocho húmedo con ganache de chocolate.',
+        precio: 15990,
+        cantidad: 12,
+        imagen: 'torta-chocolate',
+    },
+    {
+        id: 2,
+        nombre: 'Cheesecake de frambuesa',
+        descripcion: 'Base crocante con una suave cobertura de frambuesa.',
+        precio: 13990,
+        cantidad: 10,
+        imagen: 'cheesecake-frambuesa',
+    },
+    {
+        id: 3,
+        nombre: 'Cupcakes variados',
+        descripcion: 'Porciones individuales ideales para toda ocasión.',
+        precio: 8990,
+        cantidad: 24,
+        imagen: 'cupcakes',
+    },
+];
+
 beforeEach(() => {
     window.location.hash = '';
+    localStorage.clear();
+
+    /* La página de productos consulta el catálogo al montarse. */
+    global.fetch = jest.fn((url) => {
+        if (String(url).endsWith('/api/productos')) {
+            return Promise.resolve({
+                ok: true,
+                status: 200,
+                text: () => Promise.resolve(JSON.stringify(CATALOGO)),
+            });
+        }
+
+        return Promise.reject(
+            new Error('Solicitud inesperada en la prueba: ' + url)
+        );
+    });
+});
+
+afterEach(() => {
+    delete global.fetch;
+    localStorage.clear();
 });
 
 test('la ruta por defecto muestra el blog y la barra de usuario', () => {
@@ -382,14 +432,85 @@ test('los enlaces de la barra de administración apuntan a sus rutas', () => {
     ).toHaveAttribute('href', '#/admin/dashboard');
 });
 
-test('la ruta #/productos muestra la página de productos', () => {
+test('la ruta #/productos muestra el catálogo con precios', async () => {
     irARuta('#/productos');
     renderizar();
 
     expect(
         screen.getByRole('heading', { name: 'Productos' })
     ).toBeInTheDocument();
-    expect(screen.getByText('Torta de chocolate')).toBeInTheDocument();
+    expect(await screen.findByText('Torta de chocolate')).toBeInTheDocument();
+    expect(screen.getByText(formatearPrecio(15990))).toBeInTheDocument();
+    expect(screen.getByText('12 disponibles')).toBeInTheDocument();
+});
+
+test('la barra pública enlaza al carrito con una sesión iniciada', () => {
+    renderizar(USUARIO);
+
+    expect(screen.getByRole('link', { name: 'Carrito' })).toHaveAttribute(
+        'href',
+        '#/carrito'
+    );
+});
+
+test('la barra pública no muestra el carrito sin sesión', () => {
+    renderizar();
+
+    expect(
+        screen.queryByRole('link', { name: /Carrito/ })
+    ).not.toBeInTheDocument();
+});
+
+test('la barra de administración no muestra el carrito', () => {
+    irARuta('#/admin');
+    renderizar(ADMIN);
+
+    expect(
+        screen.queryByRole('link', { name: /Carrito/ })
+    ).not.toBeInTheDocument();
+});
+
+test('la ruta #/carrito muestra los productos y cuenta las unidades', async () => {
+    localStorage.setItem(
+        'pasteleria_carrito',
+        JSON.stringify([{ id: 1, cantidad: 3 }])
+    );
+
+    irARuta('#/carrito');
+    renderizar(USUARIO);
+
+    expect(
+        await screen.findByRole('heading', { name: 'Carrito' })
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Torta de chocolate')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Carrito (3)' })).toHaveAttribute(
+        'href',
+        '#/carrito'
+    );
+});
+
+test('la ruta #/carrito sin sesión pide iniciar sesión', () => {
+    irARuta('#/carrito');
+    renderizar();
+
+    expect(
+        screen.getByRole('heading', { name: 'Iniciar sesión' })
+    ).toBeInTheDocument();
+    expect(
+        screen.queryByRole('heading', { name: 'Carrito' })
+    ).not.toBeInTheDocument();
+});
+
+test('la ruta #/pago sin sesión pide iniciar sesión', () => {
+    irARuta('#/pago');
+    renderizar();
+
+    expect(
+        screen.getByRole('heading', { name: 'Iniciar sesión' })
+    ).toBeInTheDocument();
+    expect(
+        screen.queryByRole('heading', { name: 'Pago' })
+    ).not.toBeInTheDocument();
 });
 
 test('la ruta #/sobre-nosotros muestra la página Sobre Nosotros', () => {
@@ -403,6 +524,17 @@ test('la ruta #/sobre-nosotros muestra la página Sobre Nosotros', () => {
 
 test('una ruta desconocida vuelve a la página de inicio', () => {
     irARuta('#/ruta-que-no-existe');
+    renderizar();
+
+    expect(
+        screen.getByRole('heading', {
+            name: 'Bienvenido/a a la pastelería mil sabores!',
+        })
+    ).toBeInTheDocument();
+});
+
+test('una ruta heredada como #/constructor no rompe la aplicación', () => {
+    irARuta('#/constructor');
     renderizar();
 
     expect(
@@ -431,4 +563,9 @@ test('cambiar el hash actualiza el contenido sin recargar la página', async () 
             screen.getByRole('heading', { name: 'Productos' })
         ).toBeInTheDocument();
     });
+
+    /* Espera a que el catálogo termine de cargar para no dejar una
+     * actualización de estado pendiente al terminar la prueba.
+     */
+    expect(await screen.findByText('Torta de chocolate')).toBeInTheDocument();
 });

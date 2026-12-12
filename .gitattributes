@@ -1,0 +1,10 @@
+# El wrapper de Maven debe conservar finales de línea Unix para que
+# ./mvnw funcione en Linux y macOS.
+backend/mvnw text eol=lf
+
+# Los scripts de shell se ejecutan en Linux.
+*.sh text eol=lf
+
+# Los scripts de Windows conservan CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf

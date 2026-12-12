@@ -14,8 +14,9 @@ spring.security.oauth2.client.registration.google.scope=openid,profile,email
 # La cuenta de Gmail debe tener verificación en dos pasos.
 # Luego se crea una "Contraseña de aplicación" de 16 caracteres en:
 #   Cuenta de Google > Seguridad > Contraseñas de aplicaciones
-spring.mail.username=rloquenderobmine@gmail.com
-spring.mail.password=kayzgyhvexyfyaya
+# Nunca pongas credenciales reales en este archivo de ejemplo.
+spring.mail.username=TU_CORREO@gmail.com
+spring.mail.password=TU_CONTRASENA_DE_APLICACION
 app.mail.enabled=true
 
 # Opcional: remitente visible. Por defecto se usa spring.mail.username.
